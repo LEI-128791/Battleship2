@@ -1,28 +1,20 @@
-# ── Stage 1: Build ────────────────────────────────────────────────────────────
-# Use a slim version of Java 21 (or your preferred version)
-FROM maven:3.9-eclipse-temurin-21 AS build
+# Imagem Docker do jogo da Batalha Naval (servidor REST)
+#
+# Antes de construir a imagem, gerar o jar com:
+#   mvn clean package
+#
+# Construir e executar:
+#   docker build -t battleship-game:latest .
+#   docker run -p 8080:8080 battleship-game:latest
 
-# Set the working directory inside the container
-WORKDIR /app
-
-# Copy pom.xml first so Maven dependency layer is cached between builds
-COPY pom.xml .
-RUN mvn dependency:go-offline -q
-
-# Copy source and build the fat JAR (skipping tests for the image build)
-COPY src ./src
-RUN mvn clean package -DskipTests -q
-
-# ── Stage 2: Run ──────────────────────────────────────────────────────────────
 FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-# Copy only the executable JAR from the build stage
-COPY --from=build /app/target/BattleshipGamePlayer-2.0.jar app.jar
+# Copiar o jar gerado pelo Maven
+COPY target/BattleshipGamePlayer-2.0.jar app.jar
 
-# Expose the REST server port (the port your server listens on)
+# Porta do servidor REST (server.port em application.properties)
 EXPOSE 8080
 
-# Runs the app, enabling assertions for better debugging
-ENTRYPOINT ["java", "-ea", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

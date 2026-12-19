@@ -1,0 +1,58 @@
+# Gera o jar com Maven, constroi a imagem Docker battleship-game:latest
+# e publica-a no Docker Hub.
+#
+# Secrets necessarios no repositorio:
+#   DOCKERHUB_USERNAME - utilizador do Docker Hub
+#   DOCKERHUB_TOKEN    - access token do Docker Hub (Read & Write)
+name: Docker image (Docker Hub)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: build-and-publish
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # O projeto Maven esta na subpasta Battleship2-main.
+        working-directory: Battleship2-main
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: Battleship2-main/pom.xml
+
+      - name: Build jar (mvn clean package)
+        run: mvn -B clean package
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Docker Hub
+        # Em pull requests a imagem so e construida, nao e publicada.
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v7
+        with:
+          context: Battleship2-main
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
