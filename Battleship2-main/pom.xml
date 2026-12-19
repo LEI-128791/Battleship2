@@ -226,9 +226,11 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-site-plugin</artifactId>
-				<version>3.12.0</version>
+				<version>3.12.1</version>
 				<configuration>
-					<outputDirectory>${project.basedir}/docs</outputDirectory>
+					<!-- O site (mvn site) e gerado na pasta docs da raiz do repositorio,
+					     que e a pasta publicada pelo GitHub Pages -->
+					<outputDirectory>${project.basedir}/../docs</outputDirectory>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -241,4 +243,44 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<!-- Relatorios incluidos no site gerado por mvn site -->
+	<reporting>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-project-info-reports-plugin</artifactId>
+				<version>3.5.0</version>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<!-- Sem o relatorio "index": a pagina inicial e o
+							     src/site/resources/index.html (README em HTML) -->
+							<report>summary</report>
+							<report>team</report>
+							<report>dependencies</report>
+							<report>plugins</report>
+						</reports>
+					</reportSet>
+				</reportSets>
+			</plugin>
+			<plugin>
+				<!-- Javadoc gerado em docs/apidocs -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>3.6.3</version>
+				<configuration>
+					<doclint>none</doclint>
+					<failOnError>false</failOnError>
+				</configuration>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>javadoc</report>
+						</reports>
+					</reportSet>
+				</reportSets>
+			</plugin>
+		</plugins>
+	</reporting>
 </project>

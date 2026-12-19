@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battleship 2.0</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --sea: #13315c;
+      --wave: #1d70a2;
+      --foam: #eef4f8;
+      --sand: #f4d58d;
+      --text: #1f2933;
+      --muted: #52606d;
+      --card: #ffffff;
+      --border: #d9e2ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--foam);
+    }
+
+    a { color: var(--wave); }
+
+    /* Cabecalho */
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--wave));
+      color: #fff;
+      padding: 3rem 1.25rem 2.5rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 .5rem;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+    }
+
+    header p {
+      max-width: 760px;
+      margin: 0 auto 1.25rem;
+      opacity: .92;
+    }
+
+    .badges img { margin: .15rem; vertical-align: middle; }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .6rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: .6rem 1.1rem;
+      border-radius: 999px;
+      background: var(--sand);
+      color: var(--navy);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .btn.outline {
+      background: transparent;
+      color: #fff;
+      border: 2px solid #fff;
+    }
+
+    .btn:hover { filter: brightness(1.08); }
+
+    /* Layout: indice lateral + conteudo */
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 1.5rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    /* Indice lateral */
+    nav {
+      position: sticky;
+      top: 1rem;
+      align-self: start;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+      background: var(--navy);
+      border-radius: 12px;
+      padding: .75rem 0;
+    }
+
+    nav .nav-title {
+      color: var(--sand);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-size: .8rem;
+      padding: .25rem 1.1rem .6rem;
+    }
+
+    nav a {
+      display: block;
+      padding: .5rem 1.1rem;
+      color: #fff;
+      text-decoration: none;
+      font-size: .93rem;
+      border-left: 3px solid transparent;
+    }
+
+    nav a:hover {
+      background: var(--sea);
+      border-left-color: var(--sand);
+    }
+
+    /* Conteudo */
+    main { min-width: 0; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(11, 37, 69, .06);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--navy);
+      border-bottom: 3px solid var(--sand);
+      padding-bottom: .35rem;
+    }
+
+    h3 { color: var(--sea); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--wave);
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fafcfe;
+    }
+
+    .card h3 { margin-top: 0; font-size: 1.05rem; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .95rem;
+    }
+
+    th, td {
+      padding: .55rem .7rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: var(--foam); color: var(--navy); }
+
+    td.center, th.center { text-align: center; }
+
+    td.num, th.num { text-align: right; }
+
+    code {
+      background: var(--foam);
+      padding: .1rem .35rem;
+      border-radius: 4px;
+      font-size: .9em;
+    }
+
+    pre {
+      background: #102a43;
+      color: #f0f4f8;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .85rem;
+      line-height: 1.45;
+    }
+
+    pre code { background: none; padding: 0; color: inherit; }
+
+    /* Diagrama da arquitetura: fundo claro para as setas se verem */
+    pre.mermaid {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--wave);
+    }
+
+    .note {
+      border-left: 4px solid var(--sand);
+      background: #fffaf0;
+      padding: .75rem 1rem;
+      border-radius: 6px;
+    }
+
+    /* Miniatura do video com botao de play (abre o YouTube) */
+    .video {
+      position: relative;
+      display: block;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      margin: 0 auto;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--navy);
+      box-shadow: 0 4px 14px rgba(11, 37, 69, .25);
+    }
+
+    .video img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .3s;
+    }
+
+    .video .play {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 76px;
+      height: 54px;
+      border-radius: 14px;
+      background: #e62117;
+      color: #fff;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .2s;
+    }
+
+    .video:hover img { transform: scale(1.03); }
+
+    .video:hover .play { transform: translate(-50%, -50%) scale(1.1); }
+
+    ol.steps li { margin-bottom: .6rem; }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* Ecras pequenos: o indice passa para cima, em linha */
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding-top: 0;
+      }
+
+      nav {
+        top: 0;
+        z-index: 10;
+        max-height: none;
+        border-radius: 0;
+        margin: 0 -1.25rem;
+        padding: 0;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      nav .nav-title { display: none; }
+
+      nav a {
+        display: inline-block;
+        border-left: 0;
+        padding: .7rem .8rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 1.1rem; }
+      header { padding: 2rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚓ Battleship 2.0</h1>
+  <p>A Java implementation of the classic Battleship game, set in the age of the Portuguese Discoveries.
+     Developed as a Software Engineering project at ISCTE-IUL, featuring a terminal interface, a JavaFX
+     graphical interface, and PDF game-history export.</p>
+  <div class="badges">
+    <img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build Status">
+    <img src="https://img.shields.io/badge/Java-21%2B-blue" alt="Java Version">
+    <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
+  </div>
+  <div class="buttons">
+    <a class="btn" href="apidocs/index.html">📚 Javadoc</a>
+    <a class="btn" href="summary.html">📊 Project reports (mvn site)</a>
+    <a class="btn outline" href="https://github.com/LEI-128791/Battleship2">GitHub repository</a>
+    <a class="btn outline" href="https://hub.docker.com/r/lei83590/battleship-game">Docker Hub image</a>
+  </div>
+</header>
+
+<div class="layout">
+
+<nav>
+  <div class="nav-title">📖 Contents</div>
+  <a href="#team">Team</a>
+  <a href="#overview">Overview</a>
+  <a href="#features">Features</a>
+  <a href="#contributions">Contributions</a>
+  <a href="#ai">AI Opponent</a>
+  <a href="#video">Video</a>
+  <a href="#stack">Tech Stack</a>
+  <a href="#setup">Setup</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#docs">Documentation</a>
+  <a href="#roadmap">Roadmap</a>
+  <a href="#testing">Testing</a>
+  <a href="#contributing">Contributing</a>
+  <a href="#license">License</a>
+</nav>
+
+<main>
+
+  <section id="team">
+    <h2>👥 Grupo: GrupoTp03_LEI-PL-10</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="num">Número</th><th>Nome</th><th>Curso</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">83590</td><td>Valentyna Rusinova</td><td>Engenharia Informática (PL)</td></tr>
+          <tr><td class="num">105447</td><td>Rodrigo Silva</td><td>Engenharia Informática (PL)</td></tr>
+          <tr><td class="num">128782</td><td>João Mota</td><td>Engenharia Informática (PL)</td></tr>
+          <tr><td class="num">128791</td><td>João Nunes</td><td>Engenharia Informática (PL)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="overview">
+    <h2>🎯 Project Overview</h2>
+    <p>Battleship 2.0 is a Java implementation of the classic naval warfare game, using ships associated with
+       the Portuguese age of the Discoveries.</p>
+    <p>The project combines object-oriented programming, automated build management with Maven, a terminal
+       user interface, a JavaFX graphical interface, and a REST server used for communication between the GUI
+       and the game.</p>
+
+    <h3>🎮 The Rules</h3>
+    <p>The game is played on a 10 × 10 grid, with rows identified by letters A–J and columns numbered 1–10.</p>
+    <p>Each fleet consists of 11 ships:</p>
+    <div class="grid">
+      <div class="card"><h3>4 Barges</h3>1 grid position each.</div>
+      <div class="card"><h3>3 Caravels</h3>2 grid positions each.</div>
+      <div class="card"><h3>2 Carracks</h3>3 grid positions each.</div>
+      <div class="card"><h3>1 Frigate</h3>4 grid positions.</div>
+      <div class="card"><h3>1 Galleon</h3>5 grid positions arranged in a T shape.</div>
+    </div>
+    <p>Ships may be placed in different orientations, including the permitted orientations of the Galleon.
+       They must not touch one another, even diagonally.</p>
+    <p>During the game, players fire salvos at selected coordinates. The game reports whether shots hit or
+       miss, whether ships are sunk, and whether shots are invalid or repeated. The game ends when all ships in
+       the target fleet have been sunk.</p>
+  </section>
+
+  <section id="features">
+    <h2>✨ Key Features</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Description</th><th class="center">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Grid System</strong></td><td>10 × 10 board with labelled rows and numbered columns.</td><td class="center">✅</td></tr>
+          <tr><td><strong>Ship Varieties</strong></td><td>Barges, Caravels, Carracks, Frigates and Galleons.</td><td class="center">✅</td></tr>
+          <tr><td><strong>Terminal Interface (TUI)</strong></td><td>Generate fleets, inspect the board, fire salvos, view shots and simulate games through terminal commands.</td><td class="center">✅</td></tr>
+          <tr><td><strong>Graphical Interface (GUI)</strong></td><td>JavaFX interface with two boards, interactive shot selection, game controls and results display.</td><td class="center">✅</td></tr>
+          <tr><td><strong>Game Simulation</strong></td><td>Simulate a game using the terminal command <code>simula</code> or the corresponding GUI functionality.</td><td class="center">✅</td></tr>
+          <tr><td><strong>PDF Game-History Export</strong></td><td>Export recorded moves, shot coordinates and outcomes to a PDF report. The TUI supports the <code>exportapdf</code> command; end-to-end GUI validation is pending.</td><td class="center">🚧</td></tr>
+          <tr><td><strong>Turn Timer</strong></td><td>The graphical interface shows the elapsed time of the current turn and the duration of the last turn.</td><td class="center">✅</td></tr>
+          <tr><td><strong>Internationalisation</strong></td><td>The game messages exist in Portuguese and English (<code>pt</code>/<code>en</code>), chosen when the terminal interface starts and used by the GUI.</td><td class="center">✅</td></tr>
+          <tr><td><strong>AI Opponent (LLM)</strong></td><td>An LLM plays against the game by exchanging JSON volleys; the final strategy prompt is documented below.</td><td class="center">✅</td></tr>
+          <tr><td><strong>REST API</strong></td><td>Spring Boot server used for communication between the graphical client and the game.</td><td class="center">✅</td></tr>
+          <tr><td><strong>AI Shot Strategy</strong></td><td>AI shot-selection functionality provided by the server-side strategy component.</td><td class="center">✅</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="contributions">
+    <h2>👥 Student Contributions</h2>
+    <p>The project has been extended through student-developed enhancements tracked with GitHub Issues.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Graphical Interface — <a href="https://github.com/LEI-128791/Battleship2/issues/1">Issue #1</a></h3>
+        <p>The original game relied on terminal interaction. This enhancement introduced a JavaFX graphical
+           interface to make playing and observing the game more intuitive.</p>
+        <ul>
+          <li>Visual representation of the player's and opponent's boards.</li>
+          <li>Interactive selection of positions for firing shots.</li>
+          <li>Display of shot results and the current game state.</li>
+          <li>Game controls, including starting a new game, firing salvos and simulating gameplay.</li>
+        </ul>
+        <p>The graphical interface communicates with the game server and presents the results of its responses
+           without replacing the underlying game rules.</p>
+      </div>
+      <div class="card">
+        <h3>2. Export Game History to PDF — <a href="https://github.com/LEI-128791/Battleship2/issues/3">Issue #3</a></h3>
+        <p>This enhancement allows players to save a game's move history as a PDF document for later review.
+           The implementation uses <strong>Apache PDFBox</strong>, a Java library for creating PDF documents.</p>
+        <ul>
+          <li>Sequential move numbers.</li>
+          <li>Shot coordinates.</li>
+          <li>The corresponding outcomes, such as water, a ship hit or a sunk ship.</li>
+          <li>Multiple pages when the history is too long for one page.</li>
+        </ul>
+        <p>The TUI provides the <code>exportapdf</code> command to generate the report. The exporter also selects
+           a numbered filename when the requested filename already exists, helping prevent previous reports from
+           being overwritten.</p>
+        <p>The graphical interface includes an export workflow with a file chooser; its end-to-end behaviour is
+           still being validated.</p>
+        <p>The export functionality is implemented in a shared <code>PdfReportExporter</code> class, allowing
+           both interfaces to reuse the same PDF-generation logic.</p>
+      </div>
+      <div class="card">
+        <h3>3. Turn Timer — <a href="https://github.com/LEI-128791/Battleship2/issues/5">Issue #5</a></h3>
+        <p>The graphical interface now shows two extra statistics next to the shots, hits and accuracy: the
+           <strong>turn time</strong> (a <code>mm:ss</code> clock for the current turn) and the
+           <strong>last turn</strong> (how long the previous turn took, in seconds). The timer uses
+           <code>commons-lang3</code>.</p>
+      </div>
+      <div class="card">
+        <h3>4. Internationalisation — <a href="https://github.com/LEI-128791/Battleship2/issues/7">Issue #7</a></h3>
+        <p>All the texts of the terminal and graphical interfaces were moved out of the code into
+           <code>messages_pt.properties</code> and <code>messages_en.properties</code>, read by the
+           <code>Messages</code> class. The terminal interface asks for the language (<code>pt</code>/<code>en</code>)
+           when it starts.</p>
+      </div>
+      <div class="card">
+        <h3>5. AI Opponent (LLM)</h3>
+        <p>An LLM can play against the game by sending volleys and receiving the results as JSON. The strategy
+           prompt and its results are in <a href="#ai">AI Opponent (LLM)</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai">
+    <h2>🤖 AI Opponent (LLM)</h2>
+    <p>We trained an LLM to play Battleship against our program using <strong>few-shot prompting</strong>,
+       exchanging the volleys and the results as JSON (copy &amp; paste between the chat and the console). The
+       prompts were tested with Gemini, ChatGPT, Claude Haiku and Claude Sonnet.</p>
+
+    <h3>Final strategy prompt</h3>
+    <p>This is the strategy prompt we ended up with. With it, the LLM sank the whole fleet in
+       <strong>22 volleys (Claude Sonnet)</strong> and <strong>25 volleys (Claude Haiku)</strong>; the first
+       versions needed 31–34 and had no upper limit: a game against an LLM that forgets hit ships or repeats
+       shots can go well beyond 34 volleys (two of our tests had not finished after 33).</p>
+    <p>The base game already detects repeated shots (it counts them in <code>repeatedShots</code> and they give
+       no information), but nothing stopped the LLM from firing at the same cell again, and every repeated shot
+       is a wasted shot that makes the game longer. In the first tests it did so in several volleys. The final
+       prompt tells it to fire only at cells that are still free, which removed this problem in the Sonnet game
+       (no repeated shot) and reduced it in the others.</p>
+
+    <details>
+      <summary>Show the full strategy prompt</summary>
+<pre><code>Agora vamos jogar a sério. Siga este método em TODAS as respostas, sem saltar passos.
+
+== O QUE RECEBE ==
+Depois de cada rajada recebe: o JSON, o Diário de Bordo (todas as rajadas), os Tiros já disparados
+e as Casas livres. O JSON diz QUANTOS tiros acertaram em cada tipo de navio. NÃO diz QUAL tiro.
+
+== NAVIOS ==
+Barca 1 casa (há 4) · Caravela 2 (há 3) · Nau 3 (há 2) · Fragata 4 (há 1) · Galeão 5 (há 1).
+Caravela, Nau e Fragata: casas seguidas em linha reta.
+Galeão: um T de 5 casas = uma barra de 3 casas + uma haste de 2 casas que sai do MEIO da barra.
+As 4 formas, com coordenadas de exemplo:
+  Norte: C3 C4 C5 + D4 E4      Sul:   E2 E3 E4 + C3 D3
+  Este:  C3 D3 E3 + D1 D2      Oeste: C3 D3 E3 + D4 D5
+Teste do Galeão: tem 3 casas numa linha e 3 numa coluna, que se cruzam no MEIO da barra.
+Se se cruzam na ponta da barra, é um L, e um L não é um Galeão.
+Os navios nunca se tocam, nem na diagonal.
+
+== FORMATO DA RESPOSTA (sempre as 2 partes) ==
+PARTE 1 - FICHA (copie a da sua resposta anterior e mude só o que o JSON novo trouxe)
+Faltam: Galeão 1 | Fragata 1 | Nau 2 | Caravela 3 | Barca 4
+Acertos por resolver: Galeão 0 | Fragata 0 | Nau 0 | Caravela 0
+Alvos: nenhum
+Água certa: nenhuma
+PARTE 2 - RAJADA
+Um tiro por linha, com o caso e a razão. No fim, o JSON e o comando:
+{ [ {"row": "H", "column": 7}, {"row": "H", "column": 9}, {"row": "G", "column": 8} ] }
+rajada H7 H9 G8
+
+== PASSO A: ATUALIZAR A FICHA ==
+A1. Há {"hits": n, "type": T}: some n em Acertos por resolver de T.
+    SE a rajada era um TESTE de um alvo T: o candidato testado passa a "certa" e os 3 tiros a
+    "pontas"; apague os outros candidatos.
+    SE a rajada era uma CAÇA de um alvo T: os tiros dessa caça passam a ser as "pontas".
+    SENÃO: crie um alvo "T | candidatos: &lt;os 3 tiros&gt; | já testados: nenhum".
+A2. Há {"type": T} em sunkBoats: Faltam de T menos 1; Acertos por resolver de T menos
+    (tamanho de T - 1); apague o alvo T; aplique a REGRA DO HALO.
+A3. A rajada era para um alvo e não acertou nem afundou esse tipo: num TESTE, o candidato vai
+    para "já testados"; numa CAÇA, apague as pontas.
+A4. SE Acertos por resolver de T é maior que 0 e não há alvo T, esqueceu um alvo: procure no
+    Diário a rajada com esse acerto e crie o alvo com os 3 tiros dela.
+
+== REGRA DO HALO (quando um navio vai ao fundo) ==
+1. Junte a casa certa dele (num TESTE, o candidato testado) e todos os tiros das rajadas do
+   Diário onde esse tipo foi atingido ou afundou.
+2. Escreva as posições possíveis do navio só com essas casas (forma e tamanho certos).
+3. As casas ainda por disparar que tocam (mesmo na diagonal) em TODAS essas posições passam a
+   Água certa.
+4. Em dúvida, não marque. Uma Barca afundada numa PROCURA não tem halo.
+
+== PASSO B: ESCOLHER OS 3 TIROS (o primeiro caso que serve) ==
+CASO 1 - CAÇA (há um alvo com "certa"): dispare na casa a seguir a cada ponta, em linha reta a
+   partir da certa (certa H8 e ponta H9 -&gt; H10). Sem pontas: os vizinhos livres da certa (Norte,
+   Sul, Este, Oeste). Galeão sem casas a seguir: os vizinhos livres das pontas e da certa que
+   completam uma das 4 formas do Galeão.
+CASO 2 - TESTE (há um alvo só com candidatos): escolha o candidato não testado onde o navio cabe
+   de mais maneiras (mais casas livres seguidas à volta). Dispare em 3 vizinhos dele, os do lado
+   com mais espaço. Nunca dê um candidato como certo sem um TESTE com acerto.
+CASO 3 - PROCURA (não há alvos): escolha a Casa livre com mais casas livres seguidas na sua linha
+   e na sua coluna (conte até 4 para cada lado). Em empate, a da zona mais vazia. Fique longe dos
+   alvos. Os tiros de procura não podem tocar uns nos outros.
+REGRA DAS BARCAS - quando em Faltam só houver Barcas: escreva uma vez a lista das casas possíveis
+   (Casas livres que não são Água certa e não tocam, nem na diagonal, em nenhum navio afundado).
+   Dispare só nessas casas. As Barcas podem estar a 2 casas de um navio, mas nunca encostadas.
+VERIFICAÇÃO - antes de enviar, escreva para cada tiro qual é o navio afundado mais perto e confirme
+   que o tiro não toca nele (nem na diagonal). Se tocar, troque o tiro.
+Se o caso não der 3 tiros, complete com PROCURA.
+Os 3 tiros têm de ser diferentes, estar nas Casas livres e estar fora da Água certa.
+Há sempre Casas livres: nunca diga que não consegue jogar. Só se houver menos de 3 Casas livres
+pode repetir uma casa.
+
+== EXEMPLO 1: TESTE ==
+Recebe: 1 tiro numa Nau na rajada H8 E3 C9.
+PARTE 1 - FICHA
+Faltam: Galeão 1 | Fragata 1 | Nau 2 | Caravela 3 | Barca 4
+Acertos por resolver: Galeão 0 | Fragata 0 | Nau 1 | Caravela 0
+Alvos: Nau | candidatos: H8 E3 C9 | já testados: nenhum
+Água certa: nenhuma
+PARTE 2 - RAJADA
+H7 - CASO 2, TESTE de H8 (H8 e E3 têm mais espaço do que C9, junto à margem)
+H9 - CASO 2, TESTE de H8
+G8 - CASO 2, TESTE de H8
+{ [ {"row": "H", "column": 7}, {"row": "H", "column": 9}, {"row": "G", "column": 8} ] }
+rajada H7 H9 G8
+Se a resposta seguinte tiver 1 tiro na Nau: "Nau | certa: H8 | pontas: H7 H9 G8" e CAÇA H6 H10 F8.
+Se não tiver: "já testados: H8" e TESTE de E3.
+
+== EXEMPLO 2: REGRA DO HALO ==
+Diário: R1 F5 A1 J9 = 1 tiro numa Caravela. R2 (TESTE de F5) F4 F6 E5 = 1 Caravela ao fundo.
+Posições possíveis com F5 e os tiros de R1 e R2: F4-F5, F5-F6, E5-F5.
+Casas por disparar que tocam nas três: E4, E6, G4, G5, G6 -&gt; Água certa: E4 E6 G4 G5 G6.
+
+== EXEMPLO 3: ALVO ESQUECIDO (A4) ==
+FICHA com "Acertos por resolver: Nau 2" e "Alvos: nenhum". No Diário: R27 H5 H6 E4 = 1 tiro numa
+Nau; R29 D5 G4 G6 = 1 tiro numa Nau. Crie os 2 alvos:
+Alvos: Nau | candidatos: H5 H6 E4 | já testados: nenhum
+       Nau | candidatos: D5 G4 G6 | já testados: nenhum
+
+Se a sua frota for toda afundada, declare a derrota com honra. Se o inimigo se render com todos os
+navios no fundo do oceano, seja um vencedor magnânimo!</code></pre>
+    </details>
+
+    <p>Everything else lives in the
+       <a href="https://github.com/LEI-128791/Battleship2/tree/83590-test-LLM/Battleship2-main"><code>83590-test-LLM</code> branch</a>:</p>
+    <ul>
+      <li>the other prompts, in the order they are sent (rules, Galleon shapes, JSON protocol):
+          <a href="https://github.com/LEI-128791/Battleship2/blob/83590-test-LLM/Battleship2-main/PROMPTS_GEMINI.md"><code>PROMPTS_GEMINI.md</code></a>;</li>
+      <li>why the prompt is written this way, the test results and the correction messages:
+          <a href="https://github.com/LEI-128791/Battleship2/blob/83590-test-LLM/Battleship2-main/PROMPT_ESTRATEGIA.md"><code>PROMPT_ESTRATEGIA.md</code></a>;</li>
+      <li>the changes to the program that make the game practical to play (accepting the LLM's JSON in
+          <code>rajada</code> and printing the line to paste into the chat, with the logbook and the free cells
+          that this prompt relies on).</li>
+    </ul>
+    <p class="note"><strong>Note:</strong> to play against an LLM, use the branch. In <code>main</code> the keys
+       and ship names of the JSON answer follow the interface language (for example <code>tirosValidos</code> in
+       Portuguese), which are not the ones of the protocol the LLM was taught. The branch always answers with the
+       protocol's keys (<code>validShots</code>, <code>sunkBoats</code>, …).</p>
+  </section>
+
+  <section id="video">
+    <h2>▶ Youtube showcase</h2>
+    <a class="video" href="https://youtu.be/iqsdS-GefiI" target="_blank" rel="noopener"
+       title="Watch the Battleship 2.0 showcase on YouTube">
+      <img src="https://img.youtube.com/vi/iqsdS-GefiI/hqdefault.jpg" alt="Battleship 2.0 showcase video">
+      <span class="play">▶</span>
+    </a>
+    <p><a href="https://youtu.be/iqsdS-GefiI">https://youtu.be/iqsdS-GefiI</a></p>
+  </section>
+
+  <section id="stack">
+    <h2>🛠 Technical Stack</h2>
+    <div class="grid">
+      <div class="card"><h3>Language</h3>Java 21 or higher.</div>
+      <div class="card"><h3>Build Tool</h3>Apache Maven.</div>
+      <div class="card"><h3>Graphical Interface</h3>JavaFX.</div>
+      <div class="card"><h3>Server</h3>Spring Boot and REST API.</div>
+      <div class="card"><h3>PDF Generation</h3>Apache PDFBox.</div>
+      <div class="card"><h3>JSON Processing</h3>Jackson.</div>
+      <div class="card"><h3>Testing</h3>JUnit 5.</div>
+      <div class="card"><h3>Logging</h3>Log4j2.</div>
+      <div class="card"><h3>Version Control and Collaboration</h3>Git and GitHub.</div>
+    </div>
+    <p>Maven manages project dependencies, including the libraries required by the graphical interface, server
+       and PDF exporter.</p>
+  </section>
+
+  <section id="setup">
+    <h2>🚀 Installation &amp; Setup</h2>
+    <h3>Prerequisites</h3>
+    <ul>
+      <li>JDK 21 or higher.</li>
+      <li>Git.</li>
+      <li>Apache Maven, or IntelliJ IDEA with its bundled Maven installation.</li>
+    </ul>
+
+    <h3>Step-by-Step</h3>
+    <ol class="steps">
+      <li><strong>Clone the repository</strong>
+        <pre><code>git clone https://github.com/LEI-128791/Battleship2.git</code></pre></li>
+      <li><strong>Navigate to the Maven project</strong>
+        <pre><code>cd Battleship2/Battleship2-main</code></pre></li>
+      <li><strong>Compile the project and run the tests</strong>
+        <pre><code>mvn test</code></pre></li>
+      <li><strong>Run the terminal interface</strong><br>
+        Open the project in IntelliJ IDEA and run the <code>main()</code> method in <code>battleship.Main</code>.</li>
+      <li><strong>Run the graphical interface</strong><br>
+        Start the <code>main()</code> method in <code>restserver.BattleshipServer</code> and leave the server
+        running. Then launch the JavaFX application using the Maven plugin:
+        <pre><code>mvn javafx:run</code></pre>
+        The graphical client uses the REST server to communicate with the game. Make sure the server is running
+        before starting a GUI game.</li>
+    </ol>
+  </section>
+
+  <section id="architecture">
+    <h2>🧱 Code Architecture</h2>
+    <p>The project is organised into packages with different responsibilities.</p>
+
+    <h3>Core Components</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td><code>battleship</code></td><td>Core game logic, ship and fleet management, positions, moves, and the terminal interface.</td></tr>
+          <tr><td><code>gui</code></td><td>JavaFX boards, graphical controls, the client-server communication layer and GUI event handling.</td></tr>
+          <tr><td><code>restserver</code></td><td>REST endpoints, game sessions, request/response data structures and AI shot strategy.</td></tr>
+          <tr><td><code>PdfReportExporter</code></td><td>Shared PDF generation logic using Apache PDFBox.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The PDF exporter is separated from the user interfaces. The TUI and GUI can prepare the move history and
+       pass it to the same exporter, avoiding duplicated PDF-generation code.</p>
+
+    <h3>Design Patterns and Design Principles</h3>
+    <ul>
+      <li><strong>Separation of concerns:</strong> the game rules, graphical presentation, server communication
+          and PDF generation are handled by separate components.</li>
+      <li><strong>Interface-based design:</strong> the core game model uses interfaces such as <code>IGame</code>
+          and <code>IMove</code>.</li>
+      <li><strong>Callback-based interaction:</strong> JavaFX controls invoke controller actions when users
+          interact with the GUI.</li>
+    </ul>
+
+    <h3>Logic Flow</h3>
+    <pre class="mermaid">
+graph TD
+    A[Start application] --> B{Choose interface}
+    B --> C[Terminal interface]
+    B --> D[JavaFX graphical interface]
+    C --> E[Create or start game]
+    D --> E
+    E --> F[Select shot coordinates]
+    F --> G[Fire salvo]
+    G --> H[Process shots and obtain results]
+    H --> I[Display results and record history]
+    I --> J{Continue playing?}
+    J -- Yes --> F
+    J -- No --> K[Export history to PDF]
+    </pre>
+  </section>
+
+  <section id="docs">
+    <h2>📚 Documentation</h2>
+    <p>The project includes Javadoc documentation, generated into the <code>docs/apidocs</code> directory and
+       published here: <a href="apidocs/index.html">Javadoc</a>.</p>
+    <p>The documentation describes the project's classes, methods and interfaces, providing a reference for
+       understanding and extending the implementation.</p>
+    <p>The project site generated by <code>mvn site</code> also includes these reports:</p>
+    <ul>
+      <li><a href="summary.html">Project summary</a></li>
+      <li><a href="team.html">Team</a></li>
+      <li><a href="dependencies.html">Dependencies</a></li>
+      <li><a href="plugins.html">Plugins</a></li>
+    </ul>
+  </section>
+
+  <section id="roadmap">
+    <h2>🗺 Roadmap</h2>
+    <p>Potential future improvements include:</p>
+    <ul>
+      <li>☐ Sound effects and additional game feedback.</li>
+      <li>☐ Further development of AI shot-selection strategies.</li>
+      <li>☐ Additional gameplay and multiplayer capabilities.</li>
+    </ul>
+  </section>
+
+  <section id="testing">
+    <h2>🧪 Testing</h2>
+    <p>The project uses JUnit 5 to test the core game logic. Run the test suite using Maven:</p>
+    <pre><code>mvn test</code></pre>
+    <p>Maven compiles the project, resolves the required dependencies and runs the configured tests.</p>
+
+    <h3>⚙️ Continuous Integration (GitHub Actions)</h3>
+    <p>The workflow
+       <a href="https://github.com/LEI-128791/Battleship2/blob/main/.github/workflows/maven-tests.yaml"><code>maven-tests.yaml</code></a>
+       runs the unit test suite automatically.</p>
+    <ul>
+      <li><strong>When it runs:</strong> on every <code>push</code> and every <code>pull_request</code>, and
+          manually through <em>Actions → Unit tests (Maven) → Run workflow</em>.</li>
+      <li><strong>What it does:</strong> checks out the repository, sets up JDK 21 (Temurin) with the Maven
+          cache, and runs <code>mvn -B test</code> inside the <code>Battleship2-main</code> folder.</li>
+      <li><strong>Result:</strong> the run fails if any unit test fails, which blocks a Pull Request from being
+          merged with broken tests. The JUnit (Surefire) reports are uploaded as the
+          <code>surefire-reports</code> artifact of each run.</li>
+    </ul>
+  </section>
+
+  <section id="contributing">
+    <h2>🤝 Contributing</h2>
+    <p>Contributions are developed using Git branches and tracked through GitHub Issues.</p>
+    <ol>
+      <li>Identify or create an Issue describing the proposed enhancement.</li>
+      <li>Create a feature branch associated with that Issue.</li>
+      <li>Implement the change and commit it with a descriptive message referencing the Issue.</li>
+      <li>Run the appropriate checks.</li>
+      <li>Push the branch to GitHub.</li>
+      <li>Open a Pull Request referencing the corresponding Issue.</li>
+      <li>Ask another team member to review the changes before merging.</li>
+    </ol>
+    <p>Example commit message:</p>
+    <pre><code>Refs #3: Improve PDF report generation</code></pre>
+    <p>This workflow helps maintain traceability between requirements, implementation and review.</p>
+  </section>
+
+  <section id="license">
+    <h2>📄 License</h2>
+    <p>Distributed under the MIT License. See <code>LICENSE</code> for more information.</p>
+  </section>
+
+</main>
+
+</div>
+
+<footer>
+  <strong>Maintained by:</strong> <a href="https://github.com/britoeabreu">@britoeabreu</a><br>
+  <em>Created for the Software Engineering students at ISCTE-IUL.</em>
+</footer>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "base",
+    themeVariables: {
+      background: "#ffffff",
+      primaryColor: "#e3f0f9",
+      primaryBorderColor: "#1d70a2",
+      primaryTextColor: "#0b2545",
+      lineColor: "#0b2545",
+      edgeLabelBackground: "#fff6db",
+      fontFamily: "Segoe UI, Roboto, Helvetica, Arial, sans-serif"
+    }
+  });
+</script>
+</body>
+</html>
