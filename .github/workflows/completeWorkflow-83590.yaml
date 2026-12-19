@@ -12,7 +12,7 @@
 #   8. Atualizacao da documentacao no GitHub Pages
 #
 # Secrets necessarios no repositorio:
-#   SONAR_TOKEN        - token do SonarQube Cloud
+#   SONAR_TOKEN_83590  - token do SonarQube Cloud
 #   DOCKERHUB_USERNAME - utilizador do Docker Hub
 #   DOCKERHUB_TOKEN    - access token do Docker Hub (Read & Write)
 #
@@ -85,7 +85,7 @@ jobs:
       # 5. Analise no SonarQube Cloud; o passo falha se o Quality Gate falhar
       - name: SonarQube Cloud analysis and Quality Gate
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_83590 }}
         run: >
           mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
           -Dsonar.host.url=https://sonarcloud.io
