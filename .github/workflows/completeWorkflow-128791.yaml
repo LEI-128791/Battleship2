@@ -37,8 +37,8 @@ concurrency:
 
 env:
   # Confirmar estes dois valores no SonarQube Cloud (organizacao e chave do projeto)
-  SONAR_ORGANIZATION: lei-128791
-  SONAR_PROJECT_KEY: lei-128791_battleship2
+  SONAR_ORGANIZATION: a128791
+  SONAR_PROJECT_KEY: LEI-128791_Battleship2
   IMAGE_NAME: battleship-game
 
 jobs:
