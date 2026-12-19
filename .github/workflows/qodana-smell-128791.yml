@@ -23,5 +23,3 @@ jobs:
           upload-result: true
           use-annotations: true
           post-pr-comment: true
-        env:
-          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
